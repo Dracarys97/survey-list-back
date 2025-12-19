@@ -20,11 +20,11 @@ export class AuthUseCase {
     const existing = await this.userRepository.getItemById(dto.username, this.tableName);
     if (existing) throw new UnauthorizedException('Usuario ya existe');
 
-    const hashedPassword = await bcrypt.hash(dto.password, 10); // <-- hash
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
 
     const user = new User({
       id: dto.username,
-      password: hashedPassword, // guardamos hash
+      password: hashedPassword,
     });
 
     await this.userRepository.setItem(user, this.tableName);

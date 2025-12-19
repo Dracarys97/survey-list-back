@@ -7,7 +7,7 @@ import { Response } from './domain/entities/response.entity';
 import { SurveysDataUseCase } from './application/use-cases/survey.use-case';
 import { ResponseController } from './infrastructure/controllers/responses/response.controller';
 import { ResponseDataUseCase } from './application/use-cases/response.use-case';
-import { AuthUseCase } from './application/use-cases/authentiaction.use-case';
+import { AuthUseCase } from './application/use-cases/authentication.use-case';
 import { User } from './domain/entities/user.entity';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { AuthController } from './infrastructure/controllers/user/user.controller';
