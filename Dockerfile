@@ -30,9 +30,4 @@ CMD sh -c "\
        -sharedDb \
        -inMemory \
        -port 8000 & \
-  echo 'Waiting for DynamoDB to start...' && \
-  for i in \$(seq 1 20); do \
-    nc -z localhost 8000 && break; \
-    echo 'waiting...' && sleep 1; \
-  done && \
   node dist/main.js"

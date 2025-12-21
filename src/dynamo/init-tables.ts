@@ -40,10 +40,16 @@ const tableInput: CreateTableCommandInput = {
 };
   for (const table of requiredTables) {
     if (!tables.includes(table.TableName)) {
-      await client.send(
-        new CreateTableCommand(tableInput),
-      );
-      console.log(`✅ Created table ${table.TableName}`);
+      try {
+  await client.send(new CreateTableCommand(tableInput));
+  console.log(`✅ Created table ${table.TableName}`);
+} catch (err: any) {
+  if (err.name === 'ResourceInUseException') {
+    console.log(`⚠ Table ${table.TableName} already exists`);
+  } else {
+    throw err;
+  }
+}
     }
   }
 }
