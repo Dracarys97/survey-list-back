@@ -2,38 +2,47 @@ version: '3.8'
 
 services:
   dynamodb:
-    image: amazon/dynamodb-local
-    container_name: dynamodb-local
-    ports:
-      - "8000:8000"
+    image: amazon/dynamodb-local:latest
     command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data"
     volumes:
-      - ./dynamodb-data:/home/dynamodblocal/data
+      - dynamodb-data:/home/dynamodblocal/data
 
   seed:
-    image: amazon/aws-cli
-    container_name: dynamodb-seed
+    image: amazon/aws-cli:latest
     depends_on:
       - dynamodb
     entrypoint: >
       sh -c "
-        sleep 5 &&
+        echo 'Waiting for DynamoDB to be ready...';
+        for i in \$(seq 1 30); do
+          if curl -sS http://dynamodb:8000/ >/dev/null 2>&1; then
+            echo 'DynamoDB is up';
+            break;
+          fi;
+          echo 'waiting...'; sleep 1;
+        done;
+        echo 'Creating table surveys (if not exists)';
         aws dynamodb create-table \
           --table-name surveys \
           --attribute-definitions AttributeName=id,AttributeType=S \
           --key-schema AttributeName=id,KeyType=HASH \
           --provisioned-throughput ReadCapacityUnits=5,WriteCapacityUnits=5 \
-          --endpoint-url http://dynamodb:8000 &&
+          --endpoint-url http://dynamodb:8000 || true;
+        sleep 1;
+        echo 'Putting survey 1';
         aws dynamodb put-item \
           --table-name surveys \
-          --item '{\"id\":{\"S\":\"survey-1\"},\"title\":{\"S\":\"Encuesta de Satisfacción\"},\"description\":{\"S\":\"Queremos saber tu opinión\"},\"questions\":{\"L\":[{\"M\":{\"id\":{\"S\":\"q1\"},\"text\":{\"S\":\"¿Qué te pareció el servicio?\"}}}]}}' \
-          --endpoint-url http://dynamodb:8000 &&
+          --item '{\"id\":{\"S\":\"survey-1\"},\"title\":{\"S\":\"Encuesta de Satisfacción\"},\"description\":{\"S\":\"Queremos saber tu opinión\"},\"questions\":{\"L\":[{\"M\":{\"id\":{\"S\":\"q1\"},\"text\":{\"S\":\"¿Qué te pareció el servicio?\"},\"options\":{\"L\":[{\"S\":\"Muy bien\"},{\"S\":\"Regular\"},{\"S\":\"Mal\"}]}}]}}' \
+          --endpoint-url http://dynamodb:8000 || true;
+        echo 'Putting survey 2';
         aws dynamodb put-item \
           --table-name surveys \
-          --item '{\"id\":{\"S\":\"survey-2\"},\"title\":{\"S\":\"Encuesta de Productos\"},\"description\":{\"S\":\"Ayúdanos a mejorar nuestros productos\"},\"questions\":{\"L\":[{\"M\":{\"id\":{\"S\":\"q1\"},\"text\":{\"S\":\"¿Cuál es tu producto favorito?\"}}}]}}' \
-          --endpoint-url http://dynamodb:8000 &&
-        aws dynamodb put-item \
-          --table-name surveys \
-          --item '{\"id\":{\"S\":\"survey-3\"},\"title\":{\"S\":\"Encuesta de Experiencia\"},\"description\":{\"S\":\"Cuéntanos sobre tu experiencia con nuestra plataforma\"},\"questions\":{\"L\":[{\"M\":{\"id\":{\"S\":\"q1\"},\"text\":{\"S\":\"¿Recomendarías nuestra plataforma?\"}}}]}}' \
-          --endpoint-url http://dynamodb:8000
+          --item '{\"id\":{\"S\":\"survey-2\"},\"title\":{\"S\":\"Encuesta de Productos\"},\"description\":{\"S\":\"Ayúdanos a mejorar nuestros productos\"},\"questions\":{\"L\":[{\"M\":{\"id\":{\"S\":\"q1\"},\"text\":{\"S\":\"¿Cuál es tu producto favorito?\"},\"options\":{\"L\":[{\"S\":\"Producto A\"},{\"S\":\"Producto B\"}]}}]}}' \
+          --endpoint-url http://dynamodb:8000 || true;
+        echo 'Seeding complete';
+        sleep 2;
       "
+    restart: "no"
+
+volumes:
+  dynamodb-data:
