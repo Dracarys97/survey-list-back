@@ -2,8 +2,8 @@ import { Controller, Post, Param, Body, Get, Sse, Req, Query, UnauthorizedExcept
 import { JwtService } from '@nestjs/jwt';
 import { from, interval, map, Observable, switchMap } from 'rxjs';
 import { CreateResponseDto } from 'src/core/application/dto/create-response.dto';
-import { ResponseDataUseCase } from 'src/core/application/use-cases/response.use-case';
-import { Response } from 'src/core/domain/entities/response.entity'
+import { ResponseDataUseCase } from 'src/core/application/use-cases/response/response.use-case';
+import { Response } from 'src/core/domain/entities/response/response.entity'
 @Controller('responses')
 export class ResponseController {
   constructor(private readonly responseUseCase: ResponseDataUseCase,private jwtService: JwtService) {}

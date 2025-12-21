@@ -1,8 +1,9 @@
+/* istanbul ignore file */
+
 import { Module } from '@nestjs/common';
-import {ConfigModule, ConfigService} from '@nestjs/config';
-import { AppService } from './core/infrastructure/services/app.service';
+import {ConfigModule} from '@nestjs/config';
 import { CoreModule } from './core/core.module';
-import { JwtModule } from '@nestjs/jwt';
+
 
 @Module({
   imports: [ConfigModule.forRoot({

@@ -1,4 +1,4 @@
-import { Survey } from "../entities/survey.entity";
+import { Survey } from "../entities/survey/survey.entity";
 import { IGenericRepository } from "./generic.repository";
 
 export interface IMemorySurveyRepository

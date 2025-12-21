@@ -1,10 +1,11 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import {
   DynamoDBClient,
   PutItemCommand,
   ScanCommand,
   GetItemCommand,
   AttributeValue,
+  DeleteItemCommand,
 
 } from '@aws-sdk/client-dynamodb';
 import { unmarshall } from "@aws-sdk/util-dynamodb";
@@ -24,10 +25,26 @@ export class DynamoDBService<T extends Record<string, unknown>>
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "dummy",
   },});
   }
-    deleteItemById(id: string, tableName: string): Promise<void> {
-        throw new Error('Method not implemented.');
+  async deleteItemById(id: string, tableName: string): Promise<void> {
+    try {
+      const result = await this.dynamoDBClient.send(
+        new DeleteItemCommand({
+          TableName: tableName,
+          Key: { id: { S: id } },
+          ReturnValues: 'ALL_OLD',
+        }),
+      );
+      if (!result.Attributes) {
+        throw new NotFoundException(`Item with id ${id} not found in ${tableName}`);
+      }
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
+      console.error('Error al eliminar item de DynamoDB:', error);
+      throw new InternalServerErrorException('No se pudo eliminar el elemento');
     }
 
+
+  }
   async setItem(item: T, tableName: string): Promise<void> {
     const params = {
       TableName: tableName,

@@ -1,14 +1,16 @@
+/* istanbul ignore file */
+
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SurveyController } from './infrastructure/controllers/survey/survey.controller';
 import { DynamoDBService } from './infrastructure/services/dynamo/dynamoDB.service';
-import { Survey } from './domain/entities/survey.entity';
-import { Response } from './domain/entities/response.entity';
-import { SurveysDataUseCase } from './application/use-cases/survey.use-case';
+import { Survey } from './domain/entities/survey/survey.entity';
+import { Response } from './domain/entities/response/response.entity';
+import { SurveysDataUseCase } from './application/use-cases/survey/survey.use-case';
 import { ResponseController } from './infrastructure/controllers/responses/response.controller';
-import { ResponseDataUseCase } from './application/use-cases/response.use-case';
-import { AuthUseCase } from './application/use-cases/authentication.use-case';
-import { User } from './domain/entities/user.entity';
+import { ResponseDataUseCase } from './application/use-cases/response/response.use-case';
+import { AuthUseCase } from './application/use-cases/authentication/authentication.use-case';
+import { User } from './domain/entities/user/user.entity';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { AuthController } from './infrastructure/controllers/user/user.controller';
 @Module({

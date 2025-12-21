@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Param, Patch, Delete, ValidationPipe, UseP
 import { CreateResponseDto } from 'src/core/application/dto/create-response.dto';
 import { CreateSurveyDto } from 'src/core/application/dto/create-survey.dto';
 import { UpdateSurveyDto } from 'src/core/application/dto/update-survey.dto';
-import { SurveysDataUseCase } from 'src/core/application/use-cases/survey.use-case';
+import { SurveysDataUseCase } from 'src/core/application/use-cases/survey/survey.use-case';
 
 
 @Controller('surveys')

@@ -2,7 +2,7 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { LoginDto } from 'src/core/application/dto/login.dto';
 import { RegisterDto } from 'src/core/application/dto/register.dto';
-import { AuthUseCase } from 'src/core/application/use-cases/authentication.use-case';
+import { AuthUseCase } from 'src/core/application/use-cases/authentication/authentication.use-case';
 
 
 @Controller('auth')

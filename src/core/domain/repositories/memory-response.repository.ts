@@ -1,5 +1,5 @@
 import { IGenericRepository } from "./generic.repository";
-import { Response } from '../../domain/entities/response.entity'
+import { Response } from '../entities/response/response.entity'
 
 export interface IMemoryResponseRepository
   extends IGenericRepository<Response> {}
