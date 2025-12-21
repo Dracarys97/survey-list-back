@@ -3,7 +3,8 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 
 export const dynamoClient = new DynamoDBClient({
   region: process.env.AWS_REGION,
-  endpoint: process.env.DYNAMO_ENDPOINT || "http://localhost:8000", // apunta al contenedor local
+  // usar endpoint solo si está explícitamente configurado (dev); en prod dejar undefined para usar AWS
+  endpoint: process.env.DYNAMO_ENDPOINT || undefined,
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID || "dummy",
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "dummy",
