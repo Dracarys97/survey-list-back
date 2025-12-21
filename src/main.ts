@@ -11,6 +11,8 @@ async function bootstrap() {
     credentials: true,
   });
   if (process.env.USE_DYNAMO_LOCAL === 'true') {
+    const { startDynamo } = await import('./dynamo/start-dynamo');
+    await startDynamo();
     const { initTables } = await import('./dynamo/init-tables');
     await initTables();
   }
