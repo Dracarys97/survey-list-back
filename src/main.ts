@@ -10,6 +10,10 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
+  if (process.env.USE_DYNAMO_LOCAL === 'true') {
+    const { initTables } = await import('./dynamo/init-tables');
+    await initTables();
+  }
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
