@@ -1,5 +1,5 @@
 import { spawn } from 'child_process';
-import path from 'path';
+const path = require('path');
 
 export async function startDynamo() {
   return new Promise<void>((resolve, reject) => {
