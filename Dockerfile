@@ -1,29 +1,33 @@
-# Build stage
-FROM node:20-alpine AS builder
+FROM node:20-bullseye
+
+# ---------- Dependencias ----------
+RUN apt-get update && apt-get install -y \
+  openjdk-17-jre-headless \
+  curl \
+  && rm -rf /var/lib/apt/lists/*
+
+# ---------- DynamoDB Local ----------
+WORKDIR /dynamo
+RUN curl -L https://s3.us-west-2.amazonaws.com/dynamodb-local/dynamodb_local_latest.tar.gz \
+  | tar xz
+
+# ---------- App ----------
 WORKDIR /app
-
-# copy lockfile first for better caching
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
-# copy sources and build
 COPY . .
 RUN npm run build
 
-# Production stage
-FROM node:20-alpine AS runtime
-WORKDIR /app
-
-# create non-root user (optional)
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
-
-# copy only runtime artifacts
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist ./dist
-
-ENV NODE_ENV=production
-USER appuser
-
+# ---------- Puertos ----------
 EXPOSE 3000
-CMD ["node", "dist/main.js"]
+EXPOSE 8000
+
+# ---------- Arranque ----------
+CMD sh -c "\
+  java -Djava.library.path=/dynamo/DynamoDBLocal_lib \
+       -jar /dynamo/DynamoDBLocal.jar \
+       -sharedDb \
+       -inMemory \
+       -port 8000 & \
+  node dist/main.js"
